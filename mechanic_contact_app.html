@@ -1,0 +1,768 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0D2137;--blue:#1565C0;--blue-light:#1E88E5;--orange:#FF6D00;--orange-light:#FF8F00;
+    --green:#2E7D32;--surface:#F4F7FB;--card:#fff;--text:#0D2137;--muted:#5C6E82;--border:#DDE5F0;
+    --radius:14px;--radius-sm:8px;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);min-height:100vh}
+  .app{max-width:420px;margin:0 auto;background:#F0F4F9;min-height:100vh;position:relative;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,0.15)}
+  .screen{display:none;flex-direction:column;min-height:100vh;animation:fadeIn .25s ease}
+  .screen.active{display:flex}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* STATUS BAR */
+  .status-bar{background:var(--navy);padding:10px 20px 8px;display:flex;justify-content:space-between;align-items:center}
+  .status-bar span{color:#fff;font-size:11px;font-weight:500}
+
+  /* HEADER */
+  .header{background:var(--navy);padding:14px 20px 18px;position:relative}
+  .header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .loc-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border-radius:20px;padding:5px 12px;cursor:pointer}
+  .loc-pill span{color:#fff;font-size:13px;font-weight:500}
+  .loc-dot{width:8px;height:8px;background:#4CAF50;border-radius:50%;flex-shrink:0}
+  .notif-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.12);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .header-hero{color:#fff}
+  .header-hero h1{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;line-height:1.2;margin-bottom:4px}
+  .header-hero p{font-size:13px;color:rgba(255,255,255,0.7)}
+  .header-hero .tagline{font-size:11px;color:var(--orange-light);font-weight:500;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+
+  /* SEARCH */
+  .search-wrap{padding:0 16px;margin-top:-18px;position:relative;z-index:2}
+  .search-box{background:#fff;border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,0.1);border:1.5px solid var(--border)}
+  .search-box input{flex:1;border:none;outline:none;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif}
+  .search-box input::placeholder{color:#99AAB8}
+  .search-btn{background:var(--blue);border:none;border-radius:var(--radius-sm);padding:8px 14px;color:#fff;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
+
+  /* SECTION LABEL */
+  .section-label{padding:18px 16px 10px;display:flex;justify-content:space-between;align-items:center}
+  .section-label h2{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:600;color:var(--navy)}
+  .section-label a{font-size:12px;color:var(--blue-light);cursor:pointer;font-weight:500}
+
+  /* SERVICE GRID */
+  .service-grid{padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .svc-card{background:#fff;border-radius:var(--radius);padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;border:1.5px solid transparent;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+  .svc-card:hover,.svc-card.active{border-color:var(--blue-light);background:#EEF6FF}
+  .svc-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+  .svc-card p{font-size:11px;font-weight:500;color:var(--navy);text-align:center;line-height:1.3}
+
+  /* EMERGENCY BANNER */
+  .emergency-banner{margin:14px 16px 0;background:linear-gradient(135deg,#B71C1C,#D32F2F);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer}
+  .emerg-icon{width:42px;height:42px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .emerg-text h3{color:#fff;font-size:14px;font-weight:600;font-family:'Rajdhani',sans-serif}
+  .emerg-text p{color:rgba(255,255,255,0.8);font-size:11px;margin-top:2px}
+  .emerg-arrow{margin-left:auto;color:#fff;font-size:18px}
+
+  /* NEARBY MECHANICS */
+  .mech-cards{padding:0 16px;display:flex;flex-direction:column;gap:10px}
+  .mech-card{background:#fff;border-radius:var(--radius);padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.05);border:1.5px solid transparent;transition:all .2s}
+  .mech-card:hover{border-color:var(--blue-light)}
+  .mech-avatar{width:50px;height:50px;border-radius:12px;object-fit:cover;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .mech-info{flex:1;min-width:0}
+  .mech-info h3{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:2px}
+  .mech-info p{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mech-meta{display:flex;align-items:center;gap:8px;margin-top:5px}
+  .star{color:#FF8F00;font-size:11px}
+  .dist-badge{background:#EEF6FF;color:var(--blue);font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px}
+  .avail-dot{width:7px;height:7px;border-radius:50%;background:#4CAF50}
+  .mech-price{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--navy);white-space:nowrap}
+  .mech-price small{font-size:10px;font-weight:400;color:var(--muted);font-family:'DM Sans',sans-serif}
+
+  /* BOTTOM NAV */
+  .bottom-nav{background:#fff;border-top:1px solid var(--border);display:flex;padding:8px 0 12px;position:sticky;bottom:0;z-index:10}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
+  .nav-item span{font-size:9px;color:var(--muted);font-weight:500}
+  .nav-item.active span{color:var(--blue)}
+  .nav-icon{font-size:20px;opacity:0.5}
+  .nav-item.active .nav-icon{opacity:1}
+
+  /* SCROLLABLE CONTENT */
+  .scroll-content{flex:1;overflow-y:auto;padding-bottom:20px}
+  .scroll-content::-webkit-scrollbar{width:0}
+
+  /* MECHANIC DETAIL SCREEN */
+  .detail-hero{background:var(--navy);padding:16px 20px 70px;position:relative}
+  .back-btn{background:rgba(255,255,255,0.12);border:none;border-radius:8px;color:#fff;padding:7px 12px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;margin-bottom:16px}
+  .detail-avatar-wrap{display:flex;align-items:center;gap:14px}
+  .detail-avatar{width:64px;height:64px;border-radius:16px;background:#1E3A5F;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;border:2px solid rgba(255,255,255,0.15)}
+  .detail-name h2{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:#fff}
+  .detail-name p{font-size:12px;color:rgba(255,255,255,0.7);margin-top:2px}
+  .verified-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(76,175,80,0.2);border:1px solid rgba(76,175,80,0.4);border-radius:20px;padding:2px 8px;margin-top:6px}
+  .verified-badge span{font-size:10px;color:#81C784;font-weight:500}
+  .detail-card{background:#fff;border-radius:var(--radius) var(--radius) 0 0;margin-top:-50px;padding:20px 16px;flex:1}
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+  .stat-box{background:var(--surface);border-radius:var(--radius-sm);padding:12px 8px;text-align:center}
+  .stat-box .val{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--navy)}
+  .stat-box .lbl{font-size:10px;color:var(--muted);margin-top:2px}
+  .services-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .svc-tag{background:#EEF6FF;color:var(--blue);font-size:11px;font-weight:500;padding:5px 12px;border-radius:20px}
+  .action-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+  .btn-call{background:var(--green);color:#fff;border:none;border-radius:var(--radius);padding:14px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Rajdhani',sans-serif}
+  .btn-chat{background:var(--blue);color:#fff;border:none;border-radius:var(--radius);padding:14px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Rajdhani',sans-serif}
+  .btn-book{background:var(--orange);color:#fff;border:none;border-radius:var(--radius);padding:16px;font-size:15px;font-weight:700;cursor:pointer;width:100%;font-family:'Rajdhani',sans-serif;letter-spacing:0.5px}
+  .review-item{padding:12px 0;border-bottom:1px solid var(--border);display:flex;gap:10px}
+  .rev-avatar{width:36px;height:36px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .rev-content h4{font-size:13px;font-weight:600;color:var(--navy)}
+  .rev-content p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+
+  /* BOOKING SCREEN */
+  .booking-form{padding:16px}
+  .form-group{margin-bottom:16px}
+  .form-group label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+  .form-select{width:100%;background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;font-size:14px;color:var(--text);outline:none;font-family:'DM Sans',sans-serif;cursor:pointer}
+  .time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .time-slot{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 6px;text-align:center;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s}
+  .time-slot.selected{background:var(--blue);border-color:var(--blue);color:#fff}
+  .price-summary{background:#fff;border-radius:var(--radius);padding:16px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+  .price-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;color:var(--muted)}
+  .price-row.total{font-size:15px;font-weight:600;color:var(--navy);border-top:1px solid var(--border);margin-top:8px;padding-top:10px}
+
+  /* MAP SCREEN */
+  .map-view{background:#C5D8EA;flex:1;position:relative;min-height:280px;overflow:hidden}
+  .map-bg{width:100%;height:100%;background:linear-gradient(180deg,#B8CDD9 0%,#D4E5C8 100%);position:relative}
+  .map-road-h{position:absolute;background:#E8E0D0;height:20px;left:0;right:0}
+  .map-road-v{position:absolute;background:#E8E0D0;width:20px;top:0;bottom:0}
+  .map-pin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+  .map-pin-icon{width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+  .map-pin-icon span{transform:rotate(45deg);font-size:16px}
+  .map-pin-label{font-size:10px;font-weight:600;background:#fff;padding:2px 6px;border-radius:4px;margin-top:4px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,0.1);color:var(--navy)}
+  .user-pin{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 4px rgba(21,101,192,0.2)}
+  .map-bottom-sheet{background:#fff;border-radius:var(--radius) var(--radius) 0 0;padding:16px;box-shadow:0 -4px 20px rgba(0,0,0,0.1)}
+  .mechanic-nearby-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+  .mechanic-nearby-row::-webkit-scrollbar{height:0}
+  .mini-mech-card{min-width:150px;background:var(--surface);border-radius:var(--radius-sm);padding:12px;cursor:pointer;border:1.5px solid transparent;transition:all .2s}
+  .mini-mech-card.selected{border-color:var(--blue-light)}
+  .mini-mech-card h4{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:2px}
+  .mini-mech-card p{font-size:10px;color:var(--muted)}
+
+  /* TRACKING */
+  .track-header{background:var(--navy);padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+  .track-header h2{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:#fff}
+  .track-steps{padding:20px 16px}
+  .track-step{display:flex;gap:14px;margin-bottom:20px}
+  .track-step-icon{display:flex;flex-direction:column;align-items:center;gap:0}
+  .step-circle{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+  .step-line{width:2px;flex:1;min-height:24px;margin:3px 0}
+  .track-step-info h3{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:2px}
+  .track-step-info p{font-size:12px;color:var(--muted)}
+  .eta-card{background:var(--blue);border-radius:var(--radius);padding:16px;margin:0 16px;display:flex;justify-content:space-between;align-items:center}
+  .eta-card h3{color:#fff;font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700}
+  .eta-card p{color:rgba(255,255,255,0.8);font-size:12px}
+  .eta-badge{background:rgba(255,255,255,0.2);border-radius:8px;padding:8px 14px;text-align:center}
+  .eta-badge .mins{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:#fff;line-height:1}
+  .eta-badge .mins-lbl{font-size:10px;color:rgba(255,255,255,0.8)}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:30px;font-size:13px;font-weight:500;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+
+  /* PROFILE SCREEN */
+  .profile-header{background:var(--navy);padding:20px 20px 60px;text-align:center}
+  .profile-avatar{width:72px;height:72px;border-radius:50%;background:#1E3A5F;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px;border:3px solid rgba(255,255,255,0.15)}
+  .profile-name{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:#fff}
+  .profile-phone{font-size:13px;color:rgba(255,255,255,0.7);margin-top:4px}
+  .profile-body{background:#fff;border-radius:var(--radius) var(--radius) 0 0;margin-top:-40px;padding:20px 16px;flex:1}
+  .profile-menu-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer}
+  .pmenu-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .pmenu-text h3{font-size:14px;font-weight:500;color:var(--navy)}
+  .pmenu-text p{font-size:11px;color:var(--muted);margin-top:1px}
+  .pmenu-arrow{margin-left:auto;color:var(--muted);font-size:16px}
+
+  /* BOOKINGS SCREEN */
+  .booking-tabs{display:flex;background:#fff;border-bottom:1px solid var(--border);padding:0 16px;gap:0}
+  .btab{flex:1;padding:12px 0;text-align:center;font-size:13px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+  .btab.active{color:var(--blue);border-color:var(--blue)}
+  .booking-card{background:#fff;border-radius:var(--radius);padding:14px;margin:0 16px 10px;box-shadow:0 2px 8px rgba(0,0,0,0.05);border:1.5px solid var(--border)}
+  .bcard-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .bcard-status{font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px}
+  .status-completed{background:#E8F5E9;color:#2E7D32}
+  .status-ongoing{background:#E3F2FD;color:#1565C0}
+  .status-cancelled{background:#FFEBEE;color:#C62828}
+  .bcard-body{display:flex;gap:10px;align-items:center}
+  .bcard-svc-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--surface);flex-shrink:0}
+  .bcard-info h3{font-size:13px;font-weight:600;color:var(--navy)}
+  .bcard-info p{font-size:11px;color:var(--muted);margin-top:2px}
+
+  .home-scroll{flex:1;overflow-y:auto;padding-bottom:20px}
+  .home-scroll::-webkit-scrollbar{width:0}
+</style>
+
+<div class="app">
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="screen-home">
+    <div class="status-bar"><span>9:41</span><span>● ● ●</span></div>
+    <div class="header">
+      <div class="header-top">
+        <div class="loc-pill" onclick="showToast('Location detected: New Delhi, India')">
+          <div class="loc-dot"></div>
+          <span>New Delhi, India ▾</span>
+        </div>
+        <button class="notif-btn">🔔</button>
+      </div>
+      <div class="header-hero">
+        <div class="tagline">● Verified Mechanics Nationwide</div>
+        <h1>Reliable Mechanics<br>Anywhere in India</h1>
+        <p>Quick. Trusted. On the Go.</p>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-box">
+        <span style="font-size:16px">🔍</span>
+        <input type="text" placeholder="Search service or location...">
+        <button class="search-btn" onclick="navigate('map')">Find</button>
+      </div>
+    </div>
+
+    <div class="home-scroll">
+      <div class="section-label"><h2>Services</h2><a onclick="showToast('All services coming soon')">See All</a></div>
+      <div class="service-grid">
+        <div class="svc-card" onclick="selectService('🚗','Breakdown')"><div class="svc-icon" style="background:#FFF3E0">🚗</div><p>Breakdown</p></div>
+        <div class="svc-card" onclick="selectService('🔧','General Repair')"><div class="svc-icon" style="background:#E3F2FD">🔧</div><p>General Repair</p></div>
+        <div class="svc-card" onclick="selectService('🔋','Battery')"><div class="svc-icon" style="background:#E8F5E9">🔋</div><p>Battery</p></div>
+        <div class="svc-card" onclick="selectService('🛞','Tyre/Puncture')"><div class="svc-icon" style="background:#FCE4EC">🛞</div><p>Tyre/Puncture</p></div>
+        <div class="svc-card" onclick="selectService('⚙️','Engine Repair')"><div class="svc-icon" style="background:#F3E5F5">⚙️</div><p>Engine Repair</p></div>
+        <div class="svc-card" onclick="navigate('map')"><div class="svc-icon" style="background:#E8EAF6">•••</div><p>More</p></div>
+      </div>
+
+      <div class="emergency-banner" onclick="navigate('tracking')">
+        <div class="emerg-icon">🆘</div>
+        <div class="emerg-text"><h3>Emergency Breakdown?</h3><p>Get help in under 30 minutes</p></div>
+        <div class="emerg-arrow">›</div>
+      </div>
+
+      <div class="section-label"><h2>Mechanics Near You</h2><a onclick="navigate('map')">View Map</a></div>
+      <div class="mech-cards">
+        <div class="mech-card" onclick="navigate('detail')">
+          <div class="mech-avatar">🧑‍🔧</div>
+          <div class="mech-info">
+            <h3>Rajan Kumar</h3>
+            <p>Engine, Brake & Electrical</p>
+            <div class="mech-meta">
+              <span class="star">★★★★★</span>
+              <span style="font-size:10px;color:var(--muted)">4.9</span>
+              <span class="dist-badge">0.8 km</span>
+              <div class="avail-dot"></div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="mech-price">₹350<small>/hr</small></div>
+            <div style="font-size:10px;color:var(--muted);margin-top:4px">Available</div>
+          </div>
+        </div>
+        <div class="mech-card" onclick="navigate('detail')">
+          <div class="mech-avatar">👨‍🔧</div>
+          <div class="mech-info">
+            <h3>Suresh Patel</h3>
+            <p>Tyre, Battery & AC Repair</p>
+            <div class="mech-meta">
+              <span class="star">★★★★★</span>
+              <span style="font-size:10px;color:var(--muted)">4.7</span>
+              <span class="dist-badge">1.4 km</span>
+              <div class="avail-dot"></div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="mech-price">₹280<small>/hr</small></div>
+            <div style="font-size:10px;color:var(--muted);margin-top:4px">Available</div>
+          </div>
+        </div>
+        <div class="mech-card" onclick="navigate('detail')">
+          <div class="mech-avatar">👩‍🔧</div>
+          <div class="mech-info">
+            <h3>Priya Sharma</h3>
+            <p>General & Body Repair</p>
+            <div class="mech-meta">
+              <span class="star">★★★★☆</span>
+              <span style="font-size:10px;color:var(--muted)">4.5</span>
+              <span class="dist-badge">2.1 km</span>
+              <div class="avail-dot" style="background:#FFA000"></div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="mech-price">₹320<small>/hr</small></div>
+            <div style="font-size:10px;color:#FFA000;margin-top:4px">Busy (20m)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label"><h2>How It Works</h2></div>
+      <div style="padding:0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px">
+        <div style="text-align:center">
+          <div style="width:44px;height:44px;border-radius:12px;background:#E3F2FD;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:20px">🛠</div>
+          <p style="font-size:9px;color:var(--muted);line-height:1.4">Choose Service</p>
+        </div>
+        <div style="text-align:center">
+          <div style="width:44px;height:44px;border-radius:12px;background:#E8F5E9;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:20px">📍</div>
+          <p style="font-size:9px;color:var(--muted);line-height:1.4">Share Location</p>
+        </div>
+        <div style="text-align:center">
+          <div style="width:44px;height:44px;border-radius:12px;background:#FFF3E0;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:20px">🧑‍🔧</div>
+          <p style="font-size:9px;color:var(--muted);line-height:1.4">Get Mechanic</p>
+        </div>
+        <div style="text-align:center">
+          <div style="width:44px;height:44px;border-radius:12px;background:#FCE4EC;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:20px">✅</div>
+          <p style="font-size:9px;color:var(--muted);line-height:1.4">Get it Fixed</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="navigate('home')"><span class="nav-icon">🏠</span><span>Home</span></div>
+      <div class="nav-item" onclick="navigate('bookings')"><span class="nav-icon">📋</span><span>Bookings</span></div>
+      <div class="nav-item" onclick="navigate('map')"><span class="nav-icon">🗺</span><span>Find</span></div>
+      <div class="nav-item" onclick="navigate('tracking')"><span class="nav-icon">🔄</span><span>Track</span></div>
+      <div class="nav-item" onclick="navigate('profile')"><span class="nav-icon">👤</span><span>Profile</span></div>
+    </div>
+  </div>
+
+  <!-- MAP SCREEN -->
+  <div class="screen" id="screen-map" style="flex-direction:column">
+    <div class="status-bar"><span>9:41</span><span>● ● ●</span></div>
+    <div class="track-header">
+      <h2>Find Mechanics</h2>
+      <button onclick="navigate('home')" style="background:none;border:none;color:rgba(255,255,255,0.7);font-size:13px;cursor:pointer">← Back</button>
+    </div>
+    <div class="map-view">
+      <div class="map-bg">
+        <div class="map-road-h" style="top:45%"></div>
+        <div class="map-road-h" style="top:70%"></div>
+        <div class="map-road-v" style="left:35%"></div>
+        <div class="map-road-v" style="left:65%"></div>
+        <div class="user-pin" style="top:45%;left:48%;transform:translate(-50%,-50%)"></div>
+        <div class="map-pin" style="top:25%;left:25%" onclick="navigate('detail')">
+          <div class="map-pin-icon" style="background:#1565C0"><span>🔧</span></div>
+          <div class="map-pin-label">Rajan ★4.9</div>
+        </div>
+        <div class="map-pin" style="top:30%;left:62%" onclick="navigate('detail')">
+          <div class="map-pin-icon" style="background:#2E7D32"><span>🔧</span></div>
+          <div class="map-pin-label">Suresh ★4.7</div>
+        </div>
+        <div class="map-pin" style="top:58%;left:72%" onclick="navigate('detail')">
+          <div class="map-pin-icon" style="background:#FF6D00"><span>🔧</span></div>
+          <div class="map-pin-label">Priya ★4.5</div>
+        </div>
+        <div style="position:absolute;bottom:10px;right:10px;background:#fff;border-radius:8px;padding:6px 10px;font-size:11px;color:var(--navy);font-weight:500;box-shadow:0 2px 8px rgba(0,0,0,0.1)">📍 You are here</div>
+      </div>
+    </div>
+    <div class="map-bottom-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:600;color:var(--navy)">3 mechanics nearby</h3>
+        <span style="font-size:11px;color:var(--blue);font-weight:500">Sort ▾</span>
+      </div>
+      <div class="mechanic-nearby-row">
+        <div class="mini-mech-card selected" onclick="navigate('detail')">
+          <div style="font-size:20px;margin-bottom:6px">🧑‍🔧</div>
+          <h4>Rajan Kumar</h4>
+          <p>0.8 km · ★ 4.9</p>
+          <p style="color:var(--blue);font-weight:600;font-size:12px;margin-top:4px">₹350/hr</p>
+        </div>
+        <div class="mini-mech-card" onclick="navigate('detail')">
+          <div style="font-size:20px;margin-bottom:6px">👨‍🔧</div>
+          <h4>Suresh Patel</h4>
+          <p>1.4 km · ★ 4.7</p>
+          <p style="color:var(--blue);font-weight:600;font-size:12px;margin-top:4px">₹280/hr</p>
+        </div>
+        <div class="mini-mech-card" onclick="navigate('detail')">
+          <div style="font-size:20px;margin-bottom:6px">👩‍🔧</div>
+          <h4>Priya Sharma</h4>
+          <p>2.1 km · ★ 4.5</p>
+          <p style="color:var(--blue);font-weight:600;font-size:12px;margin-top:4px">₹320/hr</p>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('home')"><span class="nav-icon">🏠</span><span>Home</span></div>
+      <div class="nav-item" onclick="navigate('bookings')"><span class="nav-icon">📋</span><span>Bookings</span></div>
+      <div class="nav-item active" onclick="navigate('map')"><span class="nav-icon">🗺</span><span>Find</span></div>
+      <div class="nav-item" onclick="navigate('tracking')"><span class="nav-icon">🔄</span><span>Track</span></div>
+      <div class="nav-item" onclick="navigate('profile')"><span class="nav-icon">👤</span><span>Profile</span></div>
+    </div>
+  </div>
+
+  <!-- DETAIL SCREEN -->
+  <div class="screen" id="screen-detail" style="flex-direction:column">
+    <div class="status-bar"><span>9:41</span><span>● ● ●</span></div>
+    <div class="detail-hero">
+      <button class="back-btn" onclick="navigate('home')">← Back</button>
+      <div class="detail-avatar-wrap">
+        <div class="detail-avatar">🧑‍🔧</div>
+        <div class="detail-name">
+          <h2>Rajan Kumar</h2>
+          <p>Auto Mechanic · 8 yrs exp</p>
+          <div class="verified-badge">✓ <span>Background Verified</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div class="detail-card">
+        <div class="stats-row">
+          <div class="stat-box"><div class="val">4.9</div><div class="lbl">Rating</div></div>
+          <div class="stat-box"><div class="val">312</div><div class="lbl">Services</div></div>
+          <div class="stat-box"><div class="val">0.8km</div><div class="lbl">Distance</div></div>
+        </div>
+        <h3 style="font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;color:var(--navy);margin-bottom:10px">Specializations</h3>
+        <div class="services-list">
+          <span class="svc-tag">Engine Repair</span>
+          <span class="svc-tag">Brakes</span>
+          <span class="svc-tag">Electrical</span>
+          <span class="svc-tag">AC Repair</span>
+          <span class="svc-tag">Oil Change</span>
+          <span class="svc-tag">Tyre Service</span>
+        </div>
+        <div class="action-btns">
+          <button class="btn-call" onclick="showToast('Calling Rajan Kumar...')">📞 Call</button>
+          <button class="btn-chat" onclick="showToast('Opening chat...')">💬 Chat</button>
+        </div>
+        <button class="btn-book" onclick="navigate('booking')">Book Service Now →</button>
+        <div style="margin-top:20px">
+          <h3 style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;color:var(--navy);margin-bottom:12px">Reviews (312)</h3>
+          <div class="review-item">
+            <div class="rev-avatar">😊</div>
+            <div class="rev-content">
+              <h4>Amit Verma <span style="font-size:10px;color:var(--muted);font-weight:400">★★★★★</span></h4>
+              <p>Excellent service! Fixed my engine issue in under an hour. Very professional and honest about pricing.</p>
+            </div>
+          </div>
+          <div class="review-item">
+            <div class="rev-avatar">😄</div>
+            <div class="rev-content">
+              <h4>Neha Singh <span style="font-size:10px;color:var(--muted);font-weight:400">★★★★★</span></h4>
+              <p>Came to my location within 15 minutes. Great work on the brake pads. Highly recommended!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('home')"><span class="nav-icon">🏠</span><span>Home</span></div>
+      <div class="nav-item" onclick="navigate('bookings')"><span class="nav-icon">📋</span><span>Bookings</span></div>
+      <div class="nav-item" onclick="navigate('map')"><span class="nav-icon">🗺</span><span>Find</span></div>
+      <div class="nav-item" onclick="navigate('tracking')"><span class="nav-icon">🔄</span><span>Track</span></div>
+      <div class="nav-item" onclick="navigate('profile')"><span class="nav-icon">👤</span><span>Profile</span></div>
+    </div>
+  </div>
+
+  <!-- BOOKING SCREEN -->
+  <div class="screen" id="screen-booking" style="flex-direction:column">
+    <div class="status-bar"><span>9:41</span><span>● ● ●</span></div>
+    <div class="track-header">
+      <h2>Book Service</h2>
+      <button onclick="navigate('detail')" style="background:none;border:none;color:rgba(255,255,255,0.7);font-size:13px;cursor:pointer">← Back</button>
+    </div>
+    <div class="scroll-content">
+      <div class="booking-form">
+        <div style="background:#fff;border-radius:var(--radius);padding:14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,0.05)">
+          <div style="font-size:26px">🧑‍🔧</div>
+          <div><p style="font-size:14px;font-weight:600;color:var(--navy)">Rajan Kumar</p><p style="font-size:11px;color:var(--muted)">★ 4.9 · 0.8 km away</p></div>
+        </div>
+        <div class="form-group">
+          <label>Service Type</label>
+          <select class="form-select" id="svc-type">
+            <option>Engine Repair</option>
+            <option>Brake Service</option>
+            <option>Tyre/Puncture</option>
+            <option>Battery Replacement</option>
+            <option>AC Repair</option>
+            <option>Oil Change</option>
+            <option>General Repair</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vehicle Type</label>
+          <select class="form-select">
+            <option>Car (Sedan)</option>
+            <option>Car (SUV)</option>
+            <option>Motorcycle</option>
+            <option>Auto Rickshaw</option>
+            <option>Truck</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Select Time Slot</label>
+          <div class="time-slots" id="time-slots">
+            <div class="time-slot selected" onclick="selectSlot(this)">Now</div>
+            <div class="time-slot" onclick="selectSlot(this)">10:00 AM</div>
+            <div class="time-slot" onclick="selectSlot(this)">11:00 AM</div>
+            <div class="time-slot" onclick="selectSlot(this)">12:00 PM</div>
+            <div class="time-slot" onclick="selectSlot(this)">2:00 PM</div>
+            <div class="time-slot" onclick="selectSlot(this)">4:00 PM</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select class="form-select">
+            <option>UPI (GPay / PhonePe)</option>
+            <option>Cash on Service</option>
+            <option>Credit / Debit Card</option>
+            <option>Net Banking</option>
+          </select>
+        </div>
+        <div class="price-summary">
+          <div class="price-row"><span>Service fee (est.)</span><span>₹350</span></div>
+          <div class="price-row"><span>Platform fee</span><span>₹20</span></div>
+          <div class="price-row"><span>Taxes (18% GST)</span><span>₹67</span></div>
+          <div class="price-row total"><span>Total (est.)</span><span>₹437</span></div>
+        </div>
+        <button class="btn-book" onclick="confirmBooking()">Confirm Booking →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRACKING SCREEN -->
+  <div class="screen" id="screen-tracking" style="flex-direction:column">
+    <div class="status-bar"><span>9:41</span><span>● ● ●</span></div>
+    <div class="track-header">
+      <h2>Track Service</h2>
+      <button onclick="navigate('home')" style="background:none;border:none;color:rgba(255,255,255,0.7);font-size:13px;cursor:pointer">Home</button>
+    </div>
+    <div class="scroll-content" style="padding-bottom:0">
+      <div class="eta-card" style="margin:16px">
+        <div>
+          <p style="color:rgba(255,255,255,0.8);font-size:11px;margin-bottom:4px">Mechanic on the way</p>
+          <h3>Rajan Kumar</h3>
+          <p style="color:rgba(255,255,255,0.7);font-size:12px;margin-top:2px">Maruti Suzuki Swift · MH-02-XX-1234</p>
+        </div>
+        <div class="eta-badge">
+          <div class="mins">18</div>
+          <div class="mins-lbl">mins ETA</div>
+        </div>
+      </div>
+
+      <div style="background:#fff;border-radius:var(--radius);margin:0 16px 16px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,0.05)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;color:var(--navy)">Live tracking active</h3>
+          <span style="font-size:10px;font-weight:500;background:#E8F5E9;color:#2E7D32;padding:3px 10px;border-radius:20px">● Live</span>
+        </div>
+        <div style="background:#C5D8EA;border-radius:10px;height:140px;position:relative;overflow:hidden">
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,#B8CDD9 0%,#D4E5C8 100%)"></div>
+          <div style="position:absolute;top:50%;left:20%;width:60%;height:3px;background:#E8E0D0;transform:translateY(-50%)"></div>
+          <div class="map-pin" style="position:absolute;top:28%;left:35%;transform:none">
+            <div class="map-pin-icon" style="background:#FF6D00;width:28px;height:28px"><span style="font-size:12px">🚗</span></div>
+          </div>
+          <div class="user-pin" style="position:absolute;top:50%;left:72%;transform:translate(-50%,-50%)"></div>
+        </div>
+      </div>
+
+      <div class="track-steps" style="background:#fff;margin:0 16px 16px;border-radius:var(--radius);padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.05)">
+        <div class="track-step">
+          <div class="track-step-icon">
+            <div class="step-circle" style="background:#E8F5E9">✅</div>
+            <div class="step-line" style="background:#4CAF50"></div>
+          </div>
+          <div class="track-step-info" style="padding-top:8px">
+            <h3>Booking Confirmed</h3>
+            <p>Service request accepted · 9:28 AM</p>
+          </div>
+        </div>
+        <div class="track-step">
+          <div class="track-step-icon">
+            <div class="step-circle" style="background:#E3F2FD">🏃</div>
+            <div class="step-line" style="background:#90CAF9"></div>
+          </div>
+          <div class="track-step-info" style="padding-top:8px">
+            <h3>Mechanic Dispatched</h3>
+            <p>Rajan Kumar is on the way · ETA 18 min</p>
+          </div>
+        </div>
+        <div class="track-step">
+          <div class="track-step-icon">
+            <div class="step-circle" style="background:#F5F5F5">🔧</div>
+            <div class="step-line" style="background:#DDE5F0"></div>
+          </div>
+          <div class="track-step-info" style="padding-top:8px">
+            <h3>Service In Progress</h3>
+            <p>Waiting...</p>
+          </div>
+        </div>
+        <div class="track-step" style="margin-bottom:0">
+          <div class="track-step-icon">
+            <div class="step-circle" style="background:#F5F5F5">⭐</div>
+          </div>
+          <div class="track-step-info" style="padding-top:8px">
+            <h3>Service Completed</h3>
+            <p>Rate & Pay</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:0 16px 80px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn-call" onclick="showToast('Calling Rajan...')">📞 Call Mechanic</button>
+        <button class="btn-chat" onclick="showToast('Opening chat...')">💬 Chat</button>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('home')"><span class="nav-icon">🏠</span><span>Home</span></div>
+      <div class="nav-item" onclick="navigate('bookings')"><span class="nav-icon">📋</span><span>Bookings</span></div>
+      <div class="nav-item" onclick="navigate('map')"><span class="nav-icon">🗺</span><span>Find</span></div>
+      <div class="nav-item active" onclick="navigate('tracking')"><span class="nav-icon">🔄</span><span>Track</span></div>
+      <div class="nav-item" onclick="navigate('profile')"><span class="nav-icon">👤</span><span>Profile</span></div>
+    </div>
+  </div>
+
+  <!-- BOOKINGS SCREEN -->
+  <div class="screen" id="screen-bookings" style="flex-direction:column">
+    <div class="status-bar"><span>9:41</span><span>● ● ●</span></div>
+    <div class="track-header"><h2>My Bookings</h2></div>
+    <div class="booking-tabs">
+      <div class="btab active" onclick="switchTab(this,'upcoming')">Upcoming</div>
+      <div class="btab" onclick="switchTab(this,'ongoing')">Ongoing</div>
+      <div class="btab" onclick="switchTab(this,'past')">Past</div>
+    </div>
+    <div class="scroll-content" style="padding-top:14px">
+      <div class="booking-card">
+        <div class="bcard-header">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--navy)">BK-20240501</span></div>
+          <span class="bcard-status status-ongoing">Ongoing</span>
+        </div>
+        <div class="bcard-body">
+          <div class="bcard-svc-icon">⚙️</div>
+          <div class="bcard-info">
+            <h3>Engine Repair</h3>
+            <p>Rajan Kumar · Today, Now</p>
+            <p style="color:var(--blue);font-weight:500;font-size:11px;margin-top:2px">Mechanic on the way · ETA 18 min</p>
+          </div>
+        </div>
+        <button onclick="navigate('tracking')" style="width:100%;margin-top:12px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px;font-size:13px;font-weight:500;cursor:pointer">Track Mechanic →</button>
+      </div>
+      <div class="booking-card">
+        <div class="bcard-header">
+          <span style="font-size:13px;font-weight:600;color:var(--navy)">BK-20240428</span>
+          <span class="bcard-status status-completed">Completed</span>
+        </div>
+        <div class="bcard-body">
+          <div class="bcard-svc-icon">🛞</div>
+          <div class="bcard-info">
+            <h3>Tyre Puncture Fix</h3>
+            <p>Suresh Patel · Apr 28, 2024</p>
+            <p style="color:var(--muted);font-size:11px;margin-top:2px">₹280 · Paid via UPI · ★★★★★</p>
+          </div>
+        </div>
+      </div>
+      <div class="booking-card">
+        <div class="bcard-header">
+          <span style="font-size:13px;font-weight:600;color:var(--navy)">BK-20240415</span>
+          <span class="bcard-status status-completed">Completed</span>
+        </div>
+        <div class="bcard-body">
+          <div class="bcard-svc-icon">🔋</div>
+          <div class="bcard-info">
+            <h3>Battery Replacement</h3>
+            <p>Rajan Kumar · Apr 15, 2024</p>
+            <p style="color:var(--muted);font-size:11px;margin-top:2px">₹1,200 · Paid via Card · ★★★★★</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('home')"><span class="nav-icon">🏠</span><span>Home</span></div>
+      <div class="nav-item active" onclick="navigate('bookings')"><span class="nav-icon">📋</span><span>Bookings</span></div>
+      <div class="nav-item" onclick="navigate('map')"><span class="nav-icon">🗺</span><span>Find</span></div>
+      <div class="nav-item" onclick="navigate('tracking')"><span class="nav-icon">🔄</span><span>Track</span></div>
+      <div class="nav-item" onclick="navigate('profile')"><span class="nav-icon">👤</span><span>Profile</span></div>
+    </div>
+  </div>
+
+  <!-- PROFILE SCREEN -->
+  <div class="screen" id="screen-profile" style="flex-direction:column">
+    <div class="status-bar"><span>9:41</span><span>● ● ●</span></div>
+    <div class="profile-header">
+      <div class="profile-avatar">👤</div>
+      <div class="profile-name">Rahul Mehta</div>
+      <div class="profile-phone">+91 98765 43210</div>
+    </div>
+    <div class="scroll-content">
+      <div class="profile-body">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px">
+          <div style="background:var(--surface);border-radius:var(--radius-sm);padding:12px 8px;text-align:center"><div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--navy)">12</div><div style="font-size:10px;color:var(--muted)">Services</div></div>
+          <div style="background:var(--surface);border-radius:var(--radius-sm);padding:12px 8px;text-align:center"><div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--navy)">4.8</div><div style="font-size:10px;color:var(--muted)">Avg Rating</div></div>
+          <div style="background:var(--surface);border-radius:var(--radius-sm);padding:12px 8px;text-align:center"><div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--navy)">₹4.2k</div><div style="font-size:10px;color:var(--muted)">Saved</div></div>
+        </div>
+        <div class="profile-menu-item" onclick="showToast('My Vehicles opened')">
+          <div class="pmenu-icon" style="background:#E3F2FD">🚗</div>
+          <div class="pmenu-text"><h3>My Vehicles</h3><p>2 vehicles registered</p></div>
+          <div class="pmenu-arrow">›</div>
+        </div>
+        <div class="profile-menu-item" onclick="showToast('Saved Mechanics opened')">
+          <div class="pmenu-icon" style="background:#E8F5E9">⭐</div>
+          <div class="pmenu-text"><h3>Saved Mechanics</h3><p>3 favourites</p></div>
+          <div class="pmenu-arrow">›</div>
+        </div>
+        <div class="profile-menu-item" onclick="showToast('Payment Methods opened')">
+          <div class="pmenu-icon" style="background:#FFF3E0">💳</div>
+          <div class="pmenu-text"><h3>Payment Methods</h3><p>UPI, Credit Card</p></div>
+          <div class="pmenu-arrow">›</div>
+        </div>
+        <div class="profile-menu-item" onclick="showToast('Notifications settings opened')">
+          <div class="pmenu-icon" style="background:#FCE4EC">🔔</div>
+          <div class="pmenu-text"><h3>Notifications</h3><p>All alerts enabled</p></div>
+          <div class="pmenu-arrow">›</div>
+        </div>
+        <div class="profile-menu-item" onclick="showToast('Language set to Hindi')">
+          <div class="pmenu-icon" style="background:#F3E5F5">🌐</div>
+          <div class="pmenu-text"><h3>Language</h3><p>English · हिंदी · தமிழ்</p></div>
+          <div class="pmenu-arrow">›</div>
+        </div>
+        <div class="profile-menu-item" onclick="showToast('Help & Support opened')">
+          <div class="pmenu-icon" style="background:#E8EAF6">❓</div>
+          <div class="pmenu-text"><h3>Help & Support</h3><p>FAQs, chat support</p></div>
+          <div class="pmenu-arrow">›</div>
+        </div>
+        <div class="profile-menu-item" onclick="showToast('Signing out...')" style="border-bottom:none">
+          <div class="pmenu-icon" style="background:#FFEBEE">🚪</div>
+          <div class="pmenu-text"><h3 style="color:#C62828">Sign Out</h3><p>rahul.mehta@gmail.com</p></div>
+          <div class="pmenu-arrow">›</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('home')"><span class="nav-icon">🏠</span><span>Home</span></div>
+      <div class="nav-item" onclick="navigate('bookings')"><span class="nav-icon">📋</span><span>Bookings</span></div>
+      <div class="nav-item" onclick="navigate('map')"><span class="nav-icon">🗺</span><span>Find</span></div>
+      <div class="nav-item" onclick="navigate('tracking')"><span class="nav-icon">🔄</span><span>Track</span></div>
+      <div class="nav-item active" onclick="navigate('profile')"><span class="nav-icon">👤</span><span>Profile</span></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+let currentService = {icon:'🔧', name:'Engine Repair'};
+
+function navigate(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function selectService(icon, name) {
+  currentService = {icon, name};
+  navigate('map');
+}
+
+function selectSlot(el) {
+  document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function switchTab(el) {
+  document.querySelectorAll('.btab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function confirmBooking() {
+  const svc = document.getElementById('svc-type').value;
+  showToast('Booking confirmed! Finding ' + svc + '...');
+  setTimeout(() => navigate('tracking'), 1200);
+}
+</script>
